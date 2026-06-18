@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Chá de Panela — Jordana &amp; Fábio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+
+    <main class="site-wrapper">
+
+        <!-- ========== TELA 1 — PRESENÇA ========== -->
+        <section id="tela-presenca" class="tela tela-ativa">
+
+            <header class="hero text-center fade-in-section">
+                <p class="hero-subtitle">Você está convidado(a) para o</p>
+                <h1 class="hero-title">Chá de Panela</h1>
+                <p class="hero-couple">Jordana &amp; Fábio</p>
+            </header>
+
+            <div class="separator fade-in-section" aria-hidden="true">
+                <svg viewBox="0 0 400 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 12h140 M260 12h140" stroke="#D4AF7A" stroke-width="1" fill="none"/>
+                    <circle cx="175" cy="12" r="4" fill="#E8C9B0"/>
+                    <circle cx="200" cy="12" r="6" fill="#D4AF7A"/>
+                    <circle cx="225" cy="12" r="4" fill="#E8C9B0"/>
+                    <path d="M190 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                    <path d="M210 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                </svg>
+            </div>
+
+            <div class="card event-card fade-in-section">
+                <div class="event-detail">
+                    <span class="event-label">Data</span>
+                    <span class="event-value">12 de fevereiro de 2028</span>
+                </div>
+                <div class="event-detail">
+                    <span class="event-label">Horário</span>
+                    <span class="event-value">15h</span>
+                </div>
+                <div class="event-detail">
+                    <span class="event-label">Local</span>
+                    <span class="event-value">Condomínio Ideal Liberdade 3, Estrada do Aurá, Águas Brancas, Ananindeua - PA.</span>
+                </div>
+            </div>
+
+            <div class="card countdown-card fade-in-section">
+                <p class="countdown-label">Faltam</p>
+                <div class="countdown-grid" id="countdown">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="cd-dias">00</span>
+                        <span class="countdown-unit">dias</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="cd-horas">00</span>
+                        <span class="countdown-unit">horas</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="cd-minutos">00</span>
+                        <span class="countdown-unit">min</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="cd-segundos">00</span>
+                        <span class="countdown-unit">seg</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="separator fade-in-section" aria-hidden="true">
+                <svg viewBox="0 0 400 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 12h140 M260 12h140" stroke="#D4AF7A" stroke-width="1" fill="none"/>
+                    <circle cx="175" cy="12" r="4" fill="#E8C9B0"/>
+                    <circle cx="200" cy="12" r="6" fill="#D4AF7A"/>
+                    <circle cx="225" cy="12" r="4" fill="#E8C9B0"/>
+                </svg>
+            </div>
+
+            <div class="card presenca-card fade-in-section">
+                <h2 class="section-title">Confirme sua presença</h2>
+                <p class="section-desc">Quantas pessoas irão ao evento?</p>
+
+                <div class="quantidade-control">
+                    <button type="button" class="btn-qty" id="btn-menos" aria-label="Diminuir quantidade">−</button>
+                    <span class="quantidade-valor" id="quantidade-display">1</span>
+                    <button type="button" class="btn-qty" id="btn-mais" aria-label="Aumentar quantidade">+</button>
+                </div>
+
+                <p class="valor-por-pessoa">R$ 90,00 por pessoa</p>
+                <p class="total-display" id="total-presenca">Total: R$ 90,00 para 1 pessoa</p>
+
+                <button type="button" class="btn-principal" id="btn-avancar">Avançar →</button>
+            </div>
+
+        </section>
+
+        <!-- ========== TELA 2 — CARRINHO + VITRINE ========== -->
+        <section id="tela-carrinho" class="tela">
+
+            <div class="card resumo-card fade-in-section">
+                <p class="resumo-mensagem" id="resumo-mensagem">Seu convite para 1 pessoa está garantido 🌸</p>
+                <div class="resumo-linha">
+                    <span>Subtotal do convite</span>
+                    <span id="subtotal-convite">R$ 90,00</span>
+                </div>
+            </div>
+
+            <div class="separator fade-in-section" aria-hidden="true">
+                <svg viewBox="0 0 400 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 12h140 M260 12h140" stroke="#D4AF7A" stroke-width="1" fill="none"/>
+                    <circle cx="175" cy="12" r="4" fill="#E8C9B0"/>
+                    <circle cx="200" cy="12" r="6" fill="#D4AF7A"/>
+                    <circle cx="225" cy="12" r="4" fill="#E8C9B0"/>
+                    <path d="M190 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                    <path d="M210 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                </svg>
+            </div>
+
+            <div class="vitrine-header fade-in-section">
+                <h2 class="section-title">Mimos opcionais</h2>
+                <p class="section-desc">Escolha presentes extras, se desejar</p>
+            </div>
+
+            <div class="vitrine-grid">
+                {% for mimo in mimos %}
+                <div class="card mimo-card fade-in-section" data-mimo-id="{{ mimo.id }}" data-mimo-nome="{{ mimo.nome }}" data-mimo-valor="{{ mimo.valor }}">
+                    <h3 class="mimo-nome">{{ mimo.nome }}</h3>
+                    <p class="mimo-valor">R$ {{ mimo.valor|floatformat:2 }}</p>
+                    <button type="button" class="btn-mimo" data-mimo-id="{{ mimo.id }}">Adicionar ao presente</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card total-card fade-in-section">
+                <p class="total-geral" id="total-geral">Total: R$ 90,00</p>
+                <button type="button" class="btn-principal" id="btn-gerar-pix">Gerar Pix</button>
+            </div>
+
+            <div class="card pix-card hidden" id="secao-pix">
+                <h2 class="section-title">Pagamento via Pix</h2>
+
+                <div class="pix-qrcode-wrap">
+                    <div id="pix-qrcode" class="pix-qrcode" aria-label="QR Code Pix"></div>
+                    <p class="pix-qrcode-hint">Escaneie com o app do seu banco ou copie a chave abaixo</p>
+                </div>
+
+                <div class="pix-info">
+                    <div class="pix-campo">
+                        <span class="pix-label">Valor a pagar</span>
+                        <span class="pix-valor" id="pix-valor">R$ 90,00</span>
+                    </div>
+                    <div class="pix-campo">
+                        <span class="pix-label">Favorecido</span>
+                        <span class="pix-texto" id="pix-favorecido">Fábio Kauã do Nascimento da Silva</span>
+                    </div>
+                    <div class="pix-campo">
+                        <span class="pix-label">Chave Pix</span>
+                        <div class="pix-chave-row">
+                            <span class="pix-chave" id="pix-chave">fabiokaua13hs@gmail.com</span>
+                            <button type="button" class="btn-copiar" id="btn-copiar-chave">Copiar Pix Copia e Cola</button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="pix-aviso">Após o pagamento, envie o comprovante via WhatsApp para confirmar sua presença 💛</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        window.EVENTO_DATA = {
+            dataEvento: "2028-02-12T15:00:00-03:00",
+            valorPorPessoa: 90.00,
+            chavePix: "{{ evento.chave_pix|default:'fabiokaua13hs@gmail.com' }}",
+            nomeRecebedor: "{{ evento.nome_recebedor_pix|default:'Fábio Kauã do Nascimento da Silva' }}"
+        };
+    </script>
+    <script src="{% static 'js/qrcode.min.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
