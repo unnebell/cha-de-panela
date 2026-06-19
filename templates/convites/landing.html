@@ -6,9 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>Chá de Panela — Jordana &amp; Fábio</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus Jakarta Sans:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
 </head>
@@ -82,98 +83,180 @@
                 </svg>
             </div>
 
-            <div class="card presenca-card fade-in-section">
-                <h2 class="section-title">Confirme sua presença</h2>
-                <p class="section-desc">Quantas pessoas irão ao evento?</p>
-
-                <div class="quantidade-control">
-                    <button type="button" class="btn-qty" id="btn-menos" aria-label="Diminuir quantidade">−</button>
-                    <span class="quantidade-valor" id="quantidade-display">1</span>
-                    <button type="button" class="btn-qty" id="btn-mais" aria-label="Aumentar quantidade">+</button>
-                </div>
-
-                <p class="valor-por-pessoa">R$ 90,00 por pessoa</p>
-                <p class="total-display" id="total-presenca">Total: R$ 90,00 para 1 pessoa</p>
-
-                <button type="button" class="btn-principal" id="btn-avancar">Avançar →</button>
-            </div>
-
-        </section>
-
-        <!-- ========== TELA 2 — CARRINHO + VITRINE ========== -->
-        <section id="tela-carrinho" class="tela">
-
-            <div class="card resumo-card fade-in-section">
-                <p class="resumo-mensagem" id="resumo-mensagem">Seu convite para 1 pessoa está garantido 🌸</p>
-                <div class="resumo-linha">
-                    <span>Subtotal do convite</span>
-                    <span id="subtotal-convite">R$ 90,00</span>
-                </div>
-            </div>
-
-            <div class="separator fade-in-section" aria-hidden="true">
-                <svg viewBox="0 0 400 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0 12h140 M260 12h140" stroke="#D4AF7A" stroke-width="1" fill="none"/>
-                    <circle cx="175" cy="12" r="4" fill="#E8C9B0"/>
-                    <circle cx="200" cy="12" r="6" fill="#D4AF7A"/>
-                    <circle cx="225" cy="12" r="4" fill="#E8C9B0"/>
-                    <path d="M190 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
-                    <path d="M210 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
-                </svg>
-            </div>
-
-            <div class="vitrine-header fade-in-section">
-                <h2 class="section-title">Mimos opcionais</h2>
-                <p class="section-desc">Escolha presentes extras, se desejar</p>
-            </div>
-
-            <div class="vitrine-grid">
-                {% for mimo in mimos %}
-                <div class="card mimo-card fade-in-section" data-mimo-id="{{ mimo.id }}" data-mimo-nome="{{ mimo.nome }}" data-mimo-valor="{{ mimo.valor }}">
-                    <h3 class="mimo-nome">{{ mimo.nome }}</h3>
-                    <p class="mimo-valor">R$ {{ mimo.valor|floatformat:2 }}</p>
-                    <button type="button" class="btn-mimo" data-mimo-id="{{ mimo.id }}">Adicionar ao presente</button>
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="card total-card fade-in-section">
-                <p class="total-geral" id="total-geral">Total: R$ 90,00</p>
-                <button type="button" class="btn-principal" id="btn-gerar-pix">Gerar Pix</button>
-            </div>
-
-            <div class="card pix-card hidden" id="secao-pix">
-                <h2 class="section-title">Pagamento via Pix</h2>
-
-                <div class="pix-qrcode-wrap">
-                    <div id="pix-qrcode" class="pix-qrcode" aria-label="QR Code Pix"></div>
-                    <p class="pix-qrcode-hint">Escaneie com o app do seu banco ou copie a chave abaixo</p>
-                </div>
-
-                <div class="pix-info">
-                    <div class="pix-campo">
-                        <span class="pix-label">Valor a pagar</span>
-                        <span class="pix-valor" id="pix-valor">R$ 90,00</span>
+            <!-- ========== ETAPAS DO FUNIL VERTICAL ========== -->
+            <div id="funil-convidado">
+                
+                <!-- ETAPA 1: Identificação (Nome) -->
+                <div id="etapa-nome" class="funil-etapa">
+                    <div class="card presenca-card fade-in-section">
+                        <h2 class="section-title">Confirme sua presença</h2>
+                        <p class="section-desc text-start px-2 px-md-4" style="line-height: 1.6; max-width: 580px; margin: 0 auto 1.5rem;">
+                            Queremos preparar cada detalhe com muito carinho! 💛 Como devemos chamar você, o casal ou a sua família?
+                        </p>
+                        
+                        <div class="mb-4">
+                            <input type="text" id="input-nome-convidado" class="form-control text-center py-2" placeholder="Ex: Família Silva, Ana e Carlos, Rafael..." required style="border: 1px solid var(--borda); background-color: var(--fundo); color: var(--texto);">
+                        </div>
+                        <button type="button" class="btn-principal" id="btn-avancar-nome">Continuar</button>
                     </div>
-                    <div class="pix-campo">
-                        <span class="pix-label">Favorecido</span>
-                        <span class="pix-texto" id="pix-favorecido">Fábio Kauã do Nascimento da Silva</span>
+                </div>
+                
+                <!-- RESUMO ETAPA 1 (Inicialmente oculto) -->
+                <div id="resumo-nome" class="card resumo-card hidden">
+                    <p class="resumo-mensagem mb-0 text-center">Convidado(a): <strong id="resumo-nome-valor"></strong> ✓</p>
+                </div>
+
+                <!-- ETAPA 2: Quantidade de Pessoas (Inicialmente oculta) -->
+                <div id="etapa-quantidade" class="funil-etapa hidden">
+                    <div class="card presenca-card fade-in-section">
+                        <h2 class="section-title">Quantidade de Pessoas</h2>
+                        <p class="section-desc">Quantas pessoas no total (incluindo você) irão ao evento?</p>
+
+                        <div class="quantidade-control">
+                            <button type="button" class="btn-qty" id="btn-menos" aria-label="Diminuir quantidade">−</button>
+                            <span class="quantidade-valor" id="quantidade-display">1</span>
+                            <button type="button" class="btn-qty" id="btn-mais" aria-label="Aumentar quantidade">+</button>
+                        </div>
+
+                        <p class="valor-por-pessoa">R$ 90,00 por pessoa</p>
+                        <p class="total-display" id="total-presenca">Total: R$ 90,00 para 1 pessoa</p>
+
+                        <button type="button" class="btn-principal" id="btn-avancar-quantidade">Avançar →</button>
                     </div>
-                    <div class="pix-campo">
-                        <span class="pix-label">Chave Pix</span>
-                        <div class="pix-chave-row">
-                            <span class="pix-chave" id="pix-chave">fabiokaua13hs@gmail.com</span>
-                            <button type="button" class="btn-copiar" id="btn-copiar-chave">Copiar Pix Copia e Cola</button>
+                </div>
+
+                <!-- RESUMO ETAPA 2 (Inicialmente oculto) -->
+                <div id="resumo-quantidade" class="card resumo-card hidden">
+                    <p class="resumo-mensagem mb-0 text-center">Total de pessoas: <strong id="resumo-quantidade-valor">1 pessoa</strong> ✓</p>
+                </div>
+
+                <!-- ETAPA 3: Menores de 16 Anos (Inicialmente oculta) -->
+                <div id="etapa-menores" class="funil-etapa hidden">
+                    <div class="card presenca-card fade-in-section">
+                        <h2 class="section-title">Presença de crianças</h2>
+                        <p class="section-desc text-start px-2 px-md-4" style="line-height: 1.6; max-width: 580px; margin: 0 auto 1.5rem;">
+                            Crianças também são bem-vindas na nossa festa! 💛 Se houver pequenos com menos de 16 anos no seu grupo, conta pra gente — eles entram de graça, é nosso presente para eles. Quantos vêm com você?
+                        </p>
+
+                        <div class="quantidade-control">
+                            <button type="button" class="btn-qty" id="btn-menores-menos" aria-label="Diminuir crianças">−</button>
+                            <span class="quantidade-valor" id="quantidade-menores-display">0</span>
+                            <button type="button" class="btn-qty" id="btn-menores-mais" aria-label="Aumentar crianças">+</button>
+                        </div>
+
+                        <!-- Feedback carinhoso ou de erro -->
+                        <div id="feedback-menores" class="text-center my-3 hidden">
+                            <p id="feedback-menores-texto" class="mb-0" style="color: var(--primaria); font-weight: 700;"></p>
+                        </div>
+                        <div id="erro-menores" class="text-center my-3 hidden" style="background-color: #FDF2F2; border: 1px solid #F8B4B4; color: #9B1C1C; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; max-width: 480px; margin: 0 auto;">
+                        </div>
+
+                        <button type="button" class="btn-principal" id="btn-avancar-menores">Avançar →</button>
+                    </div>
+                </div>
+
+                <!-- RESUMO ETAPA 3 (Inicialmente oculto) -->
+                <div id="resumo-menores" class="card resumo-card hidden">
+                    <p class="resumo-mensagem mb-0 text-center">Menores de 16 anos: <strong id="resumo-menores-valor">0 crianças</strong> ✓</p>
+                </div>
+
+                <!-- ETAPA 4: Mimos Opcionais & Checkout/Pix (Inicialmente oculta) -->
+                <div id="etapa-mimos-carrinho" class="funil-etapa hidden">
+                    
+                    <div class="card resumo-card fade-in-section">
+                        <p class="resumo-mensagem" id="resumo-mensagem">Seu convite está garantido 🌸</p>
+                        <div class="resumo-linha">
+                            <span>Subtotal do convite</span>
+                            <span id="subtotal-convite">R$ 90,00</span>
                         </div>
                     </div>
+
+                    <div class="separator fade-in-section" aria-hidden="true">
+                        <svg viewBox="0 0 400 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M0 12h140 M260 12h140" stroke="#D4AF7A" stroke-width="1" fill="none"/>
+                            <circle cx="175" cy="12" r="4" fill="#E8C9B0"/>
+                            <circle cx="200" cy="12" r="6" fill="#D4AF7A"/>
+                            <circle cx="225" cy="12" r="4" fill="#E8C9B0"/>
+                            <path d="M190 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                            <path d="M210 6c2-3 6-3 8 0 2 3-2 6-4 4-2-2 0-4-4-4z" fill="#E8C9B0" opacity="0.7"/>
+                        </svg>
+                    </div>
+
+                    <div class="vitrine-header fade-in-section">
+                        <h2 class="section-title">Mimos opcionais</h2>
+                        <p class="section-desc">Escolha presentes extras, se desejar</p>
+                    </div>
+
+                    <div class="vitrine-grid">
+                        {% for mimo in mimos %}
+                        <div class="card mimo-card fade-in-section" data-mimo-id="{{ mimo.id }}" data-mimo-nome="{{ mimo.nome }}" data-mimo-valor="{{ mimo.valor }}">
+                            <h3 class="mimo-nome">{{ mimo.nome }}</h3>
+                            <p class="mimo-valor">R$ {{ mimo.valor|floatformat:2 }}</p>
+                            <button type="button" class="btn-mimo" data-mimo-id="{{ mimo.id }}">Adicionar ao presente</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="card total-card fade-in-section">
+                        <p class="total-geral" id="total-geral">Total: R$ 90,00</p>
+                        <button type="button" class="btn-principal" id="btn-gerar-pix">Gerar Pix</button>
+                    </div>
+
+                    <div class="card pix-card hidden" id="secao-pix">
+                        <h2 class="section-title">Pagamento via Pix</h2>
+
+                        <div class="pix-qrcode-wrap">
+                            <div id="pix-qrcode" class="pix-qrcode" aria-label="QR Code Pix"></div>
+                            <p class="pix-qrcode-hint">Escaneie com o app do seu banco ou copie a chave abaixo</p>
+                        </div>
+
+                        <div class="pix-info">
+                            <div class="pix-campo">
+                                <span class="pix-label">Valor a pagar</span>
+                                <span class="pix-valor" id="pix-valor">R$ 90,00</span>
+                            </div>
+                            <div class="pix-campo">
+                                <span class="pix-label">Favorecido</span>
+                                <span class="pix-texto" id="pix-favorecido">Fábio Kauã do Nascimento da Silva</span>
+                            </div>
+                            <div class="pix-campo">
+                                <span class="pix-label">Chave Pix</span>
+                                <div class="pix-chave-row">
+                                    <span class="pix-chave" id="pix-chave">fabiokaua13hs@gmail.com</span>
+                                    <button type="button" class="btn-copiar" id="btn-copiar-chave">Copiar Pix Copia e Cola</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="pix-aviso">Após o pagamento, envie o comprovante via WhatsApp para confirmar sua presença 💛</p>
+                    </div>
+
                 </div>
 
-                <p class="pix-aviso">Após o pagamento, envie o comprovante via WhatsApp para confirmar sua presença 💛</p>
             </div>
 
         </section>
 
+
     </main>
+
+    <!-- Modal de Alerta Customizado (Popup) -->
+    <div class="modal fade" id="modal-alerta" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 380px;">
+            <div class="modal-content" style="border: 1px solid var(--borda); border-radius: 16px; background-color: var(--card); box-shadow: 0 4px 24px rgba(212, 175, 122, 0.15);">
+                <div class="modal-body text-center p-4">
+                    <span id="modal-alerta-icone" style="font-size: 2.8rem; display: block; margin-bottom: 0.75rem;">⚠️</span>
+                    <h4 class="modal-title mb-2" id="modal-alerta-titulo" style="font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600;">Aviso</h4>
+                    <p id="modal-alerta-mensagem" class="mb-4" style="color: var(--texto); opacity: 0.9; font-size: 0.95rem; line-height: 1.5;"></p>
+                    <button type="button" class="btn-principal py-2 mt-0" data-bs-dismiss="modal" style="max-width: 120px; margin: 0 auto;">Ok</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle com Popper.js para controle do modal -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 
     <script>
         window.EVENTO_DATA = {

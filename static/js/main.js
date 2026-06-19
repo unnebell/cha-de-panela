@@ -1,5 +1,7 @@
 /* ===== Variáveis globais (estado da sessão) ===== */
+let nomeConvidado = "";
 let quantidadePessoas = 1;
+let menoresDe16 = 0;
 let valorConvite = 90.0;
 let confirmacaoId = null;
 let mimosSelecionados = [];
@@ -18,21 +20,51 @@ function pluralPessoa(qtd) {
 }
 
 function obterCsrfToken() {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    return meta ? meta.getAttribute('content') : '';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, 10) === 'csrftoken=') {
+                cookieValue = decodeURIComponent(cookie.substring(10));
+                break;
+            }
+        }
+    }
+    if (!cookieValue) {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        cookieValue = meta ? meta.getAttribute('content') : '';
+    }
+    return cookieValue;
+}
+
+function exibirPopup(mensagem, titulo = "Aviso", icone = "⚠️") {
+    document.getElementById('modal-alerta-titulo').textContent = titulo;
+    document.getElementById('modal-alerta-mensagem').textContent = mensagem;
+    document.getElementById('modal-alerta-icone').textContent = icone;
+    
+    const modalEl = document.getElementById('modal-alerta');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
 }
 
 function scrollTopo() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function trocarTela(idDestino) {
-    document.querySelectorAll('.tela').forEach(function (tela) {
-        tela.classList.remove('tela-ativa');
+function revelarElemento(elemento) {
+    elemento.classList.remove('hidden');
+    elemento.classList.add('fade-in-section');
+    requestAnimationFrame(function () {
+        elemento.classList.add('visivel');
     });
-    document.getElementById(idDestino).classList.add('tela-ativa');
-    scrollTopo();
+    elemento.scrollIntoView({ behavior: 'smooth', block: 'center' });
     observarAnimacoes();
+}
+
+function ocultarElemento(elemento) {
+    elemento.classList.add('hidden');
+    elemento.classList.remove('visivel');
 }
 
 /* ===== Contador regressivo ===== */
@@ -59,12 +91,69 @@ function atualizarCountdown() {
     document.getElementById('cd-segundos').textContent = String(segundos).padStart(2, '0');
 }
 
-/* ===== Tela 1 — Presença ===== */
+/* ===== Etapa 1: Nome ===== */
+async function avancarEtapaNome() {
+    const inputNome = document.getElementById('input-nome-convidado');
+    const nome = inputNome.value.trim();
+    const btn = document.getElementById('btn-avancar-nome');
+
+    if (!nome) {
+        exibirPopup("Por favor, informe como devemos chamar você ou sua família para continuar.", "Identificação", "✏️");
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+
+    try {
+        const resposta = await fetch('/api/identificar/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': obterCsrfToken(),
+            },
+            body: JSON.stringify({ nome: nome }),
+        });
+
+        const dados = await resposta.json();
+
+        if (dados.sucesso) {
+            confirmacaoId = dados.confirmacao_id;
+            nomeConvidado = dados.nome;
+            
+            // Preencher dados caso o convidado já tenha um registro anterior
+            if (dados.quantidade_pessoas > 1 || dados.menores_de_16 > 0) {
+                quantidadePessoas = dados.quantidade_pessoas;
+                menoresDe16 = dados.menores_de_16;
+                atualizarTotalPresenca();
+                atualizarTotalMenores();
+            }
+
+            // Transição visual
+            document.getElementById('resumo-nome-valor').textContent = nomeConvidado;
+            ocultarElemento(document.getElementById('etapa-nome'));
+            revelarElemento(document.getElementById('resumo-nome'));
+            
+            // Revelar etapa de quantidade
+            revelarElemento(document.getElementById('etapa-quantidade'));
+        } else {
+            exibirPopup(dados.erro || 'Erro ao identificar convidado.', "Aviso");
+        }
+    } catch (err) {
+        exibirPopup('Não foi possível conectar ao servidor. Tente novamente.', "Erro de Conexão", "🌐");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continuar';
+    }
+}
+
+/* ===== Etapa 2: Quantidade de Pessoas ===== */
 function atualizarTotalPresenca() {
-    valorConvite = VALOR_POR_PESSOA * quantidadePessoas;
+    // Cálculo provisório para visualização (considerando tudo pagante inicialmente)
+    const totalProvisorio = VALOR_POR_PESSOA * quantidadePessoas;
     document.getElementById('quantidade-display').textContent = quantidadePessoas;
     document.getElementById('total-presenca').textContent =
-        'Total: ' + formatarMoeda(valorConvite) + ' para ' +
+        'Total estimado: ' + formatarMoeda(totalProvisorio) + ' para ' +
         quantidadePessoas + ' ' + pluralPessoa(quantidadePessoas);
 }
 
@@ -72,6 +161,12 @@ function diminuirQuantidade() {
     if (quantidadePessoas > 1) {
         quantidadePessoas--;
         atualizarTotalPresenca();
+        
+        // Garantir coerência com menores de 16 se diminuir o total
+        if (menoresDe16 > quantidadePessoas) {
+            menoresDe16 = quantidadePessoas;
+            atualizarTotalMenores();
+        }
     }
 }
 
@@ -80,11 +175,68 @@ function aumentarQuantidade() {
     atualizarTotalPresenca();
 }
 
-async function avancarParaCarrinho() {
-    const btn = document.getElementById('btn-avancar');
+function avancarEtapaQuantidade() {
+    document.getElementById('resumo-quantidade-valor').textContent = 
+        quantidadePessoas + ' ' + pluralPessoa(quantidadePessoas);
+    
+    ocultarElemento(document.getElementById('etapa-quantidade'));
+    revelarElemento(document.getElementById('resumo-quantidade'));
+    
+    // Revelar etapa de menores de 16
+    atualizarTotalMenores();
+    revelarElemento(document.getElementById('etapa-menores'));
+}
+
+/* ===== Etapa 3: Menores de 16 Anos ===== */
+function atualizarTotalMenores() {
+    document.getElementById('quantidade-menores-display').textContent = menoresDe16;
+    
+    const feedbackDiv = document.getElementById('feedback-menores');
+    const feedbackTexto = document.getElementById('feedback-menores-texto');
+    const erroDiv = document.getElementById('erro-menores');
+    
+    // Reset de mensagens
+    feedbackDiv.classList.add('hidden');
+    erroDiv.classList.add('hidden');
+    
+    const adultos = quantidadePessoas - menoresDe16;
+    
+    if (adultos < 1) {
+        erroDiv.textContent = "Só pra confirmar: é necessário pelo menos 1 pessoa a partir de 16 anos acompanhando o grupo. 😊 Pode ajustar pra gente?";
+        erroDiv.classList.remove('hidden');
+    } else if (menoresDe16 > 0) {
+        feedbackTexto.textContent = "Que fofo! Já anotamos aqui — " + menoresDe16 + " criança(s) não pagam nada. 🎉";
+        feedbackDiv.classList.remove('hidden');
+    }
+}
+
+function diminuirMenores() {
+    if (menoresDe16 > 0) {
+        menoresDe16--;
+        atualizarTotalMenores();
+    }
+}
+
+function aumentarMenores() {
+    if (menoresDe16 < quantidadePessoas) {
+        menoresDe16++;
+        atualizarTotalMenores();
+    }
+}
+
+async function avancarEtapaMenores() {
+    const adultos = quantidadePessoas - menoresDe16;
+    const btn = document.getElementById('btn-avancar-menores');
+    
+    if (adultos < 1) {
+        document.getElementById('erro-menores').textContent = "Só pra confirmar: é necessário pelo menos 1 pessoa a partir de 16 anos acompanhando o grupo. 😊 Pode ajustar pra gente?";
+        document.getElementById('erro-menores').classList.remove('hidden');
+        return;
+    }
+    
     btn.disabled = true;
     btn.textContent = 'Salvando...';
-
+    
     try {
         const resposta = await fetch('/api/presenca/', {
             method: 'POST',
@@ -93,33 +245,50 @@ async function avancarParaCarrinho() {
                 'X-CSRFToken': obterCsrfToken(),
             },
             body: JSON.stringify({
+                confirmacao_id: confirmacaoId,
                 quantidade_pessoas: quantidadePessoas,
-                valor_convite: valorConvite.toFixed(2),
+                menores_de_16: menoresDe16,
             }),
         });
 
         const dados = await resposta.json();
 
         if (dados.sucesso) {
-            confirmacaoId = dados.confirmacao_id;
+            valorConvite = parseFloat(dados.valor_convite);
+            
+            // Texto do resumo
+            let textoCriancas = menoresDe16 > 0 ? " (" + menoresDe16 + " isenta(s))" : "";
+            document.getElementById('resumo-menores-valor').textContent = menoresDe16 + textoCriancas;
+            
+            ocultarElemento(document.getElementById('etapa-menores'));
+            revelarElemento(document.getElementById('resumo-menores'));
+            
+            // Preparar e revelar etapa final
             prepararTelaCarrinho();
-            trocarTela('tela-carrinho');
+            revelarElemento(document.getElementById('etapa-mimos-carrinho'));
         } else {
-            alert(dados.erro || 'Erro ao salvar presença.');
+            exibirPopup(dados.erro || 'Erro ao salvar presença.', "Aviso");
         }
     } catch (err) {
-        alert('Não foi possível salvar. Tente novamente.');
+        exibirPopup('Não foi possível salvar os dados. Tente novamente.', "Erro de Conexão", "🌐");
     } finally {
         btn.disabled = false;
         btn.textContent = 'Avançar →';
     }
 }
 
-/* ===== Tela 2 — Carrinho ===== */
+/* ===== Etapa 4: Carrinho e Mimos ===== */
 function prepararTelaCarrinho() {
-    document.getElementById('resumo-mensagem').textContent =
-        'Seu convite para ' + quantidadePessoas + ' ' +
-        pluralPessoa(quantidadePessoas) + ' está garantido 🌸';
+    const adultos = quantidadePessoas - menoresDe16;
+    if (menoresDe16 > 0) {
+        document.getElementById('resumo-mensagem').textContent =
+            'Seu convite para ' + quantidadePessoas + ' ' + pluralPessoa(quantidadePessoas) +
+            ' (' + adultos + ' pagante(s) + ' + menoresDe16 + ' isenta(s)) está garantido 🌸';
+    } else {
+        document.getElementById('resumo-mensagem').textContent =
+            'Seu convite para ' + quantidadePessoas + ' ' +
+            pluralPessoa(quantidadePessoas) + ' está garantido 🌸';
+    }
     document.getElementById('subtotal-convite').textContent = formatarMoeda(valorConvite);
     mimosSelecionados = [];
     valorTotal = valorConvite;
@@ -165,7 +334,7 @@ function toggleMimo(id, nome, valor) {
 
 async function gerarPix() {
     if (!confirmacaoId) {
-        alert('Confirme sua presença antes de gerar o Pix.');
+        exibirPopup('Confirme sua presença antes de gerar o Pix.', "Aviso");
         return;
     }
 
@@ -195,10 +364,10 @@ async function gerarPix() {
         if (dados.sucesso) {
             exibirSecaoPix(dados);
         } else {
-            alert(dados.erro || 'Erro ao gerar Pix.');
+            exibirPopup(dados.erro || 'Erro ao gerar Pix.', "Aviso");
         }
     } catch (err) {
-        alert('Não foi possível gerar o Pix. Tente novamente.');
+        exibirPopup('Não foi possível gerar o Pix. Tente novamente.', "Erro de Conexão", "🌐");
     } finally {
         btn.disabled = false;
         btn.textContent = 'Gerar Pix';
@@ -284,7 +453,7 @@ function copiarChavePix() {
     }
 
     function falha() {
-        alert('Não foi possível copiar automaticamente. Selecione e copie a chave manualmente!');
+        exibirPopup('Não foi possível copiar automaticamente. Selecione e copie a chave manualmente!', "Pix Copia e Cola", "📋");
     }
 
     if (navigator.clipboard && window.isSecureContext) {
@@ -348,9 +517,20 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(atualizarCountdown, 1000);
     observarAnimacoes();
 
+    // Eventos da Etapa 1 (Nome)
+    document.getElementById('btn-avancar-nome').addEventListener('click', avancarEtapaNome);
+
+    // Eventos da Etapa 2 (Quantidade)
     document.getElementById('btn-menos').addEventListener('click', diminuirQuantidade);
     document.getElementById('btn-mais').addEventListener('click', aumentarQuantidade);
-    document.getElementById('btn-avancar').addEventListener('click', avancarParaCarrinho);
+    document.getElementById('btn-avancar-quantidade').addEventListener('click', avancarEtapaQuantidade);
+
+    // Eventos da Etapa 3 (Menores)
+    document.getElementById('btn-menores-menos').addEventListener('click', diminuirMenores);
+    document.getElementById('btn-menores-mais').addEventListener('click', aumentarMenores);
+    document.getElementById('btn-avancar-menores').addEventListener('click', avancarEtapaMenores);
+
+    // Eventos da Etapa 4 (Mimos e Pix)
     document.getElementById('btn-gerar-pix').addEventListener('click', gerarPix);
     document.getElementById('btn-copiar-chave').addEventListener('click', copiarChavePix);
 

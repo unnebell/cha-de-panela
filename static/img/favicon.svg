@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Bule de Chá Minimalista e Elegante para Favicon -->
+  <!-- Corpo Principal -->
+  <path d="M 32,55 C 32,42 68,42 68,55 C 68,72 32,72 32,55 Z" stroke="#D4AF7A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tampa -->
+  <path d="M 40,42 C 40,36 60,36 60,42" stroke="#D4AF7A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="33" r="4" fill="#D4AF7A"/>
+  <!-- Bico de traço único elegante -->
+  <path d="M 32,52 C 22,52 16,40 14,42" stroke="#D4AF7A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Alça semicircular -->
+  <path d="M 68,48 C 82,48 82,68 68,68" stroke="#D4AF7A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Base estável -->
+  <path d="M 42,72 L 58,72" stroke="#D4AF7A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
