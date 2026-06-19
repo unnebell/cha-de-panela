@@ -1,0 +1,1104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Evento — Jordana &amp; Fábio</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus Jakarta Sans:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <style>
+        :root {
+            --cor-pago: #1e7e4e;
+            --fundo-pago: #EBF8F2;
+            --cor-pendente: #b08913;
+            --fundo-pendente: #FFFDF5;
+            --cor-cadastrado: #705959;
+            --fundo-cadastrado: #F5EFEF;
+        }
+
+        .site-wrapper-admin {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--borda);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .dashboard-header .d-flex {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 0.5rem;
+            }
+        }
+
+        .header-title-group h1 {
+            font-size: 2.2rem;
+            color: var(--texto);
+            font-weight: 700;
+        }
+        .header-title-group p {
+            font-size: 0.9rem;
+            color: var(--primaria);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 0;
+        }
+        .btn-logout {
+            background-color: transparent;
+            border: 1px solid var(--primaria);
+            color: var(--primaria);
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transicao);
+            white-space: nowrap;
+        }
+        .btn-logout:hover {
+            background-color: var(--primaria);
+            color: #fff;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: none;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--primaria);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--texto);
+            margin: 0;
+        }
+
+        /* Tabs custom */
+        .nav-tabs-custom {
+            border-bottom: 2px solid var(--borda);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 0.5rem;
+            padding-left: 0;
+            list-style: none;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-tabs-custom::-webkit-scrollbar {
+            display: none;
+        }
+        .nav-item {
+            margin-bottom: -2px;
+        }
+        .nav-link-custom {
+            background: transparent;
+            border: none;
+            color: var(--texto);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all var(--transicao);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover {
+            color: var(--primaria);
+        }
+        .nav-link-custom.active {
+            color: var(--primaria);
+            border-bottom-color: var(--primaria);
+        }
+        .nav-link-custom .badge-count-tab {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--borda);
+            color: var(--texto);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            transition: all var(--transicao);
+        }
+        .nav-link-custom.active .badge-count-tab {
+            background-color: var(--primaria);
+            color: #fff;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: none;
+        }
+        .table-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            color: var(--texto);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--borda);
+            padding-bottom: 1rem;
+            flex-wrap: nowrap;
+        }
+        .table-title .title-text {
+            white-space: nowrap;
+        }
+        .badge-count {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--fundo);
+            color: var(--texto);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid var(--borda);
+        }
+        .table-responsive {
+            border-radius: 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--borda);
+        }
+        .table {
+            margin-bottom: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .table th {
+            background-color: var(--fundo);
+            color: var(--primaria);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--borda);
+            padding: 1rem 1.25rem;
+        }
+        .table td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--borda);
+            color: var(--texto);
+            font-size: 0.95rem;
+            background-color: #fff;
+        }
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+        .table tr:hover td {
+            background-color: #FAF5F2;
+        }
+
+        .mimos-badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .mimo-badge {
+            background-color: #FDF5EE;
+            border: 1px solid var(--borda);
+            color: var(--texto);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .empty-message {
+            text-align: center;
+            color: var(--texto);
+            opacity: 0.6;
+            padding: 3.5rem 1rem;
+            font-size: 1rem;
+        }
+        .badge-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            letter-spacing: 0.05em;
+            display: inline-block;
+        }
+        .badge-status-pago {
+            background-color: var(--fundo-pago);
+            color: var(--cor-pago);
+            border: 1px solid #ccefe0;
+        }
+        .badge-status-pendente {
+            background-color: var(--fundo-pendente);
+            color: var(--cor-pendente);
+            border: 1px solid #fcf2ce;
+        }
+        .badge-status-cadastrado {
+            background-color: var(--fundo-cadastrado);
+            color: var(--cor-cadastrado);
+            border: 1px solid #ebdada;
+        }
+
+        /* Ações e botões mais bonitos */
+        .btn-action-success {
+            background-color: var(--cor-pago);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            transition: background-color var(--transicao);
+            border-radius: 6px;
+        }
+        .btn-action-success:hover {
+            background-color: #17643e;
+            color: #fff;
+        }
+        .btn-action-edit {
+            border: 1px solid var(--primaria);
+            color: var(--primaria);
+            background: transparent;
+            font-weight: 600;
+            transition: all var(--transicao);
+            border-radius: 6px;
+        }
+        .btn-action-edit:hover {
+            background-color: var(--primaria);
+            color: #fff;
+        }
+        .btn-action-delete {
+            border: 1px solid #dc3545;
+            color: #dc3545;
+            background: transparent;
+            font-weight: 600;
+            transition: all var(--transicao);
+            border-radius: 6px;
+        }
+        .btn-action-delete:hover {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        /* Custom scrollbar para tabelas */
+        .table-responsive::-webkit-scrollbar {
+            height: 6px;
+        }
+        .table-responsive::-webkit-scrollbar-track {
+            background: var(--fundo);
+        }
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--acento);
+            border-radius: 4px;
+        }
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--primaria);
+        }
+
+        .tab-pane-custom.d-none {
+            display: none !important;
+        }
+
+        /* ===== Ajustes de Responsividade (Tablets e Celulares) ===== */
+        @media (max-width: 768px) {
+            .site-wrapper-admin {
+                padding: 1.5rem 1rem 3rem;
+            }
+
+            .dashboard-header {
+                margin-bottom: 1.5rem;
+                padding-bottom: 1.25rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .dashboard-header .d-flex {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 1rem;
+            }
+
+            /* Abas de navegação sem quebras e com scroll horizontal */
+            .nav-tabs-custom {
+                margin-bottom: 1.5rem;
+                gap: 0.25rem;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                width: 100%;
+            }
+
+            .nav-item {
+                flex-shrink: 0 !important;
+            }
+
+            .nav-link-custom {
+                font-size: 0.9rem;
+                padding: 0.6rem 1rem;
+            }
+
+            /* Cards das tabelas */
+            .table-card {
+                padding: 1.25rem 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            /* Título do card de tabela alinhado com o badge */
+            .table-title {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                gap: 0.5rem !important;
+                font-size: 1.2rem !important;
+                padding-bottom: 0.75rem;
+                margin-bottom: 1rem;
+                flex-direction: row !important;
+            }
+
+            .table-title .title-text {
+                font-size: 1.1rem !important;
+            }
+
+            .table-title .badge-count {
+                font-size: 0.8rem !important;
+                padding: 0.15rem 0.5rem !important;
+            }
+
+            /* Transformação Completa da Tabela em Cartões Mobile */
+            .table-responsive {
+                border: none !important;
+                overflow: visible !important;
+            }
+
+            .table {
+                display: block !important;
+                width: 100% !important;
+                border: none !important;
+            }
+
+            .table thead {
+                display: none !important; /* Esconde os cabeçalhos tradicionais */
+            }
+
+            .table tbody {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .table tr {
+                display: block !important;
+                background: #fff !important;
+                border: 1px solid var(--borda) !important;
+                border-radius: 12px !important;
+                padding: 0.75rem 1rem !important;
+                margin-bottom: 1rem !important;
+                box-shadow: 0 2px 4px rgba(61, 43, 43, 0.01) !important;
+            }
+
+            .table tr:hover td {
+                background-color: transparent !important;
+            }
+
+            /* Cada td vira uma linha interna no cartão */
+            .table td {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 0.5rem 0 !important;
+                border-bottom: 1px solid #FAF5F2 !important;
+                text-align: right !important;
+                font-size: 0.9rem !important;
+                background-color: transparent !important;
+            }
+            /* O último td (Ações) de cada tabela não exibe rótulo lateral, fica como bloco e abriga os botões de ação */
+            #pane-pago .table td:nth-of-type(8),
+            #pane-pendente .table td:nth-of-type(8),
+            #pane-cadastrado .table td:nth-of-type(6) {
+                display: block !important;
+                width: 100% !important;
+                border-bottom: none !important;
+                padding-top: 1.25rem !important;
+                text-align: center !important;
+            }
+
+            #pane-pago .table td:nth-of-type(8)::before,
+            #pane-pendente .table td:nth-of-type(8)::before,
+            #pane-cadastrado .table td:nth-of-type(6)::before {
+                display: none !important; /* Esconde a palavra Ações */
+                content: none !important;
+            }
+
+            /* Container flex dos botões adaptado */
+            #pane-pago .table td:nth-of-type(8) > .d-flex,
+            #pane-pendente .table td:nth-of-type(8) > .d-flex,
+            #pane-cadastrado .table td:nth-of-type(6) > .d-flex {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 0.5rem !important;
+                width: 100% !important;
+            }
+
+            /* Estilo dos botões individuais */
+            #pane-pago .table td:nth-of-type(8) > .d-flex > button,
+            #pane-pendente .table td:nth-of-type(8) > .d-flex > button,
+            #pane-cadastrado .table td:nth-of-type(6) > .d-flex > button,
+            #pane-pago .table td:nth-of-type(8) > .d-flex > form,
+            #pane-pendente .table td:nth-of-type(8) > .d-flex > form,
+            #pane-cadastrado .table td:nth-of-type(6) > .d-flex > form {
+                flex: 1 1 calc(50% - 0.25rem) !important;
+                padding: 0.6rem 0.5rem !important;
+                font-size: 0.85rem !important;
+                font-weight: 600 !important;
+                text-align: center !important;
+                width: auto !important;
+                display: inline-block !important;
+            }
+
+            #pane-pago .table td:nth-of-type(8) > .d-flex > form button,
+            #pane-pendente .table td:nth-of-type(8) > .d-flex > form button,
+            #pane-cadastrado .table td:nth-of-type(6) > .d-flex > form button {
+                width: 100% !important;
+                padding: 0.6rem 0.5rem !important;
+                font-size: 0.85rem !important;
+                font-weight: 600 !important;
+            }
+
+            /* O botão de Confirmar Pagamento ocupa largura inteira e fica no topo */
+            #pane-pendente .table td:nth-of-type(8) > .d-flex > .btn-action-success,
+            #pane-cadastrado .table td:nth-of-type(6) > .d-flex > .btn-action-success {
+                flex: 1 1 100% !important;
+                order: -1 !important; /* Move para o topo do bloco de ações */
+            }
+            /* Injeta rótulos (labels) para a tabela de Confirmados */
+            #pane-pago .table td:nth-of-type(1)::before { content: "Nome"; }
+            #pane-pago .table td:nth-of-type(2)::before { content: "Adultos"; }
+            #pane-pago .table td:nth-of-type(3)::before { content: "Crianças"; }
+            #pane-pago .table td:nth-of-type(4)::before { content: "Taxa Presença"; }
+            #pane-pago .table td:nth-of-type(5)::before { content: "Mimos"; }
+            #pane-pago .table td:nth-of-type(6)::before { content: "Valor Total"; }
+            #pane-pago .table td:nth-of-type(7)::before { content: "Confirmação"; }
+            #pane-pago .table td:nth-of-type(8)::before { content: "Ações"; }
+
+            /* Injeta rótulos (labels) para a tabela de Pendentes */
+            #pane-pendente .table td:nth-of-type(1)::before { content: "Nome"; }
+            #pane-pendente .table td:nth-of-type(2)::before { content: "Adultos"; }
+            #pane-pendente .table td:nth-of-type(3)::before { content: "Crianças"; }
+            #pane-pendente .table td:nth-of-type(4)::before { content: "Taxa Presença"; }
+            #pane-pendente .table td:nth-of-type(5)::before { content: "Mimos"; }
+            #pane-pendente .table td:nth-of-type(6)::before { content: "Valor Total"; }
+            #pane-pendente .table td:nth-of-type(7)::before { content: "Data do Pix"; }
+            #pane-pendente .table td:nth-of-type(8)::before { content: "Ações"; }
+
+            /* Injeta rótulos (labels) para a tabela de Cadastros */
+            #pane-cadastrado .table td:nth-of-type(1)::before { content: "Nome"; }
+            #pane-cadastrado .table td:nth-of-type(2)::before { content: "Adultos"; }
+            #pane-cadastrado .table td:nth-of-type(3)::before { content: "Crianças"; }
+            #pane-cadastrado .table td:nth-of-type(4)::before { content: "Valor Previsto"; }
+            #pane-cadastrado .table td:nth-of-type(5)::before { content: "Data de Início"; }
+            #pane-cadastrado .table td:nth-of-type(6)::before { content: "Ações"; }
+
+            /* Estilização padrão para os rótulos gerados */
+            .table td::before {
+                font-weight: 700;
+                color: var(--primaria);
+                text-transform: uppercase;
+                font-size: 0.7rem;
+                letter-spacing: 0.05em;
+                margin-right: 1rem;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            
+            /* Ajustes finos de mimos e badges */
+            .mimos-badge-list {
+                justify-content: flex-end;
+                gap: 0.25rem;
+            }
+
+            .mimo-badge {
+                font-size: 0.7rem;
+                padding: 0.15rem 0.4rem;
+            }
+        }
+
+        /* ===== Ajustes Finos Adicionais (Apenas Celulares < 576px) ===== */
+        @media (max-width: 576px) {
+            .site-wrapper-admin {
+                padding: 1.25rem 0.75rem 3rem;
+            }
+
+            .header-title-group h1 {
+                font-size: 1.8rem;
+            }
+
+            .header-title-group p {
+                font-size: 0.8rem;
+            }
+
+            /* Forçar empilhamento vertical dos botões do cabeçalho em celular */
+            .dashboard-header .d-flex {
+                flex-direction: column !important;
+                width: 100% !important;
+                gap: 0.5rem !important;
+                align-items: stretch !important;
+                margin-top: 1rem;
+            }
+
+            .dashboard-header .d-flex button,
+            .dashboard-header .d-flex form,
+            .dashboard-header .d-flex form button {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .btn-logout {
+                text-align: center;
+                padding: 0.6rem 1.25rem;
+            }
+
+            /* Estatísticas em 2 colunas no celular */
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 0.75rem;
+                margin-bottom: 1.75rem;
+            }
+
+            .stats-grid .stat-card:last-child {
+                grid-column: span 2 !important;
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .stat-label {
+                font-size: 0.65rem;
+                margin-bottom: 0.35rem;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+
+            .table-card {
+                padding: 1rem 0.5rem !important;
+            }
+
+            .table-title {
+                font-size: 0.9rem !important;
+                gap: 0.3rem !important;
+                width: 100% !important;
+                overflow: hidden !important;
+            }
+            .table-title .title-text {
+                font-size: 0.88rem !important;
+            }
+            .table-title .title-detail {
+                display: none !important;
+            }
+            .table-title .badge-status {
+                font-size: 0.6rem !important;
+                padding: 0.2rem 0.4rem !important;
+                letter-spacing: 0.02em !important;
+            }
+            .table-title .badge-count {
+                font-size: 0.7rem !important;
+                padding: 0.1rem 0.35rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="site-wrapper-admin">
+        <!-- Mensagens do Django -->
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert" style="border-radius: 8px;">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <header class="dashboard-header">
+            <div class="header-title-group">
+                <p>Painel Administrativo</p>
+                <h1>Chá de Panela</h1>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-nowrap">
+                <button type="button" class="btn-principal mt-0 py-2 px-3" style="white-space: nowrap; flex-shrink: 0; width: auto;" onclick="abrirModalAdicionar()">+ Novo Convidado</button>
+                <!-- Logout standard Django form -->
+                <form action="{% url 'admin:logout' %}?next={% url 'login_admin' %}" method="POST" style="display: inline; margin: 0; flex-shrink: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Sair do Painel</button>
+                </form>
+            </div>
+        </header>
+
+        <!-- Seção de Estatísticas -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Total de Grupos</p>
+                <p class="stat-value" id="stats-total-cadastros">-</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Total de Pessoas</p>
+                <p class="stat-value" id="stats-total-pessoas">-</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Confirmados (Pagos)</p>
+                <p class="stat-value" id="stats-confirmados">-</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Valor Arrecadado</p>
+                <p class="stat-value" id="stats-arrecadado" style="color: #1e7e4e;">R$ 0,00</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Aguardando Pix</p>
+                <p class="stat-value" id="stats-pendente" style="color: #b08913;">R$ 0,00</p>
+            </div>
+        </section>
+
+        <!-- Abas de Navegação dos Quadros -->
+        <ul class="nav nav-tabs-custom" id="dashboardTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link-custom active" id="pago-tab" onclick="alterarAba('pago')" type="button">
+                    Confirmados <span class="badge-count-tab" id="badge-tab-confirmados">{{ confirmados.count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link-custom" id="pendente-tab" onclick="alterarAba('pendente')" type="button">
+                    Pendentes <span class="badge-count-tab" id="badge-tab-pendentes">{{ pendentes.count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link-custom" id="cadastrado-tab" onclick="alterarAba('cadastrado')" type="button">
+                    Em Andamento <span class="badge-count-tab" id="badge-tab-cadastrados">{{ apenas_cadastrados.count }}</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content" id="dashboardTabContent">
+            <!-- Tabela: Confirmados (Pago) -->
+            <div class="tab-pane-custom active" id="pane-pago">
+                <section class="table-card">
+                    <h2 class="table-title">
+                        <span class="badge-status badge-status-pago">Pago</span>
+                        <span class="title-text">Presenças Confirmadas <span class="title-detail">(Pagamento Confirmado)</span></span>
+                        <span class="badge-count">{{ confirmados.count }}</span>
+                    </h2>
+                    <div class="table-responsive">
+                        {% if confirmados %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nome do Convidado</th>
+                                    <th>Adultos (Pagantes)</th>
+                                    <th>Crianças (Isentas)</th>
+                                    <th>Taxa Presença</th>
+                                    <th>Mimos Opcionais</th>
+                                    <th>Valor Total</th>
+                                    <th>Data da Confirmação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in confirmados %}
+                                <tr class="confirmado-row" 
+                                    data-pessoas="{{ item.quantidade_pessoas }}" 
+                                    data-menores="{{ item.menores_de_16 }}" 
+                                    data-valor-total="{{ item.valor_total }}">
+                                    <td><strong>{{ item.nome|default:"-" }}</strong></td>
+                                    <td>{{ item.quantidade_adultos }}</td>
+                                    <td>{{ item.menores_de_16 }}</td>
+                                    <td>R$ {{ item.valor_convite|floatformat:2 }}</td>
+                                    <td>
+                                        {% if item.mimos_selecionados %}
+                                        <ul class="mimos-badge-list">
+                                            {% for mimo in item.mimos_selecionados %}
+                                            <li class="mimo-badge">{{ mimo.nome }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                        <small class="text-muted d-block mt-1">Total mimos: R$ {{ item.valor_mimos|floatformat:2 }}</small>
+                                        {% else %}
+                                        <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong style="color: #1e7e4e;">R$ {{ item.valor_total|floatformat:2 }}</strong></td>
+                                    <td>{{ item.atualizado_em|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-action-edit py-1 px-2" onclick="abrirModalEditar('{{ item.id }}', '{{ item.nome|escapejs }}', '{{ item.quantidade_pessoas }}', '{{ item.menores_de_16 }}', 'pago')">Editar</button>
+                                            <button class="btn btn-sm btn-action-delete py-1 px-2" onclick="abrirModalExcluir('{{ item.id }}')">Excluir</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="empty-message">Nenhuma presença confirmada (paga) até o momento.</p>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tabela: Pendentes (Pix Gerado) -->
+            <div class="tab-pane-custom d-none" id="pane-pendente">
+                <section class="table-card">
+                    <h2 class="table-title">
+                        <span class="badge-status badge-status-pendente">Pendente</span>
+                        <span class="title-text">Pagamentos Pendentes <span class="title-detail">(Pix Gerado)</span></span>
+                        <span class="badge-count">{{ pendentes.count }}</span>
+                    </h2>
+                    <div class="table-responsive">
+                        {% if pendentes %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nome do Convidado</th>
+                                    <th>Adultos (Pagantes)</th>
+                                    <th>Crianças (Isentas)</th>
+                                    <th>Taxa Presença</th>
+                                    <th>Mimos Opcionais</th>
+                                    <th>Valor Total</th>
+                                    <th>Data do Pix</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in pendentes %}
+                                <tr class="pendente-row" 
+                                    data-pessoas="{{ item.quantidade_pessoas }}" 
+                                    data-menores="{{ item.menores_de_16 }}" 
+                                    data-valor-total="{{ item.valor_total }}">
+                                    <td><strong>{{ item.nome|default:"-" }}</strong></td>
+                                    <td>{{ item.quantidade_adultos }}</td>
+                                    <td>{{ item.menores_de_16 }}</td>
+                                    <td>R$ {{ item.valor_convite|floatformat:2 }}</td>
+                                    <td>
+                                        {% if item.mimos_selecionados %}
+                                        <ul class="mimos-badge-list">
+                                            {% for mimo in item.mimos_selecionados %}
+                                            <li class="mimo-badge">{{ mimo.nome }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                        <small class="text-muted d-block mt-1">Total mimos: R$ {{ item.valor_mimos|floatformat:2 }}</small>
+                                        {% else %}
+                                        <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong style="color: #b08913;">R$ {{ item.valor_total|floatformat:2 }}</strong></td>
+                                    <td>{{ item.atualizado_em|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-action-success py-1 px-2" onclick="abrirModalConfirmarPagamento('{{ item.id }}')">Confirmar Pagamento</button>
+                                            <button class="btn btn-sm btn-action-edit py-1 px-2" onclick="abrirModalEditar('{{ item.id }}', '{{ item.nome|escapejs }}', '{{ item.quantidade_pessoas }}', '{{ item.menores_de_16 }}', 'pendente')">Editar</button>
+                                            <button class="btn btn-sm btn-action-delete py-1 px-2" onclick="abrirModalExcluir('{{ item.id }}')">Excluir</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="empty-message">Nenhum pagamento pendente no momento.</p>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tabela: Apenas Cadastrados (Funil Iniciado) -->
+            <div class="tab-pane-custom d-none" id="pane-cadastrado">
+                <section class="table-card">
+                    <h2 class="table-title">
+                        <span class="badge-status badge-status-cadastrado">Cadastrado</span>
+                        <span class="title-text">Cadastros em Andamento <span class="title-detail">(Funil Iniciado)</span></span>
+                        <span class="badge-count">{{ apenas_cadastrados.count }}</span>
+                    </h2>
+                    <div class="table-responsive">
+                        {% if apenas_cadastrados %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nome do Convidado</th>
+                                    <th>Adultos (Pagantes)</th>
+                                    <th>Crianças (Isentas)</th>
+                                    <th>Valor Previsto</th>
+                                    <th>Data de Início</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in apenas_cadastrados %}
+                                <tr class="cadastrado-row" 
+                                    data-pessoas="{{ item.quantidade_pessoas }}" 
+                                    data-menores="{{ item.menores_de_16 }}" 
+                                    data-valor-convite="{{ item.valor_convite }}">
+                                    <td>{{ item.nome|default:"-" }}</td>
+                                    <td>{{ item.quantidade_adultos }}</td>
+                                    <td>{{ item.menores_de_16 }}</td>
+                                    <td>R$ {{ item.valor_convite|floatformat:2 }}</td>
+                                    <td>{{ item.criado_em|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-action-success py-1 px-2" onclick="abrirModalConfirmarPagamento('{{ item.id }}')">Confirmar Pagamento</button>
+                                            <button class="btn btn-sm btn-action-edit py-1 px-2" onclick="abrirModalEditar('{{ item.id }}', '{{ item.nome|escapejs }}', '{{ item.quantidade_pessoas }}', '{{ item.menores_de_16 }}', 'cadastrado')">Editar</button>
+                                            <button class="btn btn-sm btn-action-delete py-1 px-2" onclick="abrirModalExcluir('{{ item.id }}')">Excluir</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="empty-message">Nenhum cadastro pendente em andamento.</p>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Cálculo dinâmico das estatísticas do painel
+            let totalCadastros = 0;
+            let confirmadosCount = 0;
+            let totalPessoas = 0;
+            let totalArrecadado = 0;
+            let totalPendente = 0;
+
+            const confirmadosRows = document.querySelectorAll(".confirmado-row");
+            const pendentesRows = document.querySelectorAll(".pendente-row");
+            const cadastradosRows = document.querySelectorAll(".cadastrado-row");
+
+            confirmadosCount = confirmadosRows.length;
+            totalCadastros = confirmadosCount + pendentesRows.length + cadastradosRows.length;
+
+            confirmadosRows.forEach(row => {
+                const pessoas = parseInt(row.dataset.pessoas || 0, 10);
+                const valorTotal = parseFloat(row.dataset.valorTotal || 0);
+                totalPessoas += pessoas;
+                totalArrecadado += valorTotal;
+            });
+
+            pendentesRows.forEach(row => {
+                const pessoas = parseInt(row.dataset.pessoas || 0, 10);
+                const valorTotal = parseFloat(row.dataset.valorTotal || 0);
+                totalPessoas += pessoas;
+                totalPendente += valorTotal;
+            });
+
+            cadastradosRows.forEach(row => {
+                const pessoas = parseInt(row.dataset.pessoas || 0, 10);
+                totalPessoas += pessoas;
+            });
+
+            document.getElementById("stats-total-cadastros").textContent = totalCadastros;
+            document.getElementById("stats-confirmados").textContent = confirmadosCount;
+            document.getElementById("stats-total-pessoas").textContent = totalPessoas;
+            document.getElementById("stats-arrecadado").textContent = totalArrecadado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById("stats-pendente").textContent = totalPendente.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        });
+
+        // Funções do Modal de CRUD
+        function abrirModalAdicionar() {
+            document.getElementById('modalConvidadoTitulo').textContent = "Adicionar Convidado";
+            document.getElementById('formConvidado').action = "{% url 'salvar_convidado' %}";
+            document.getElementById('modal-nome').value = "";
+            document.getElementById('modal-quantidade').value = 1;
+            document.getElementById('modal-menores').value = 0;
+            document.getElementById('modal-status').value = "cadastrado";
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalConvidado'));
+            modal.show();
+        }
+
+        // status pode ser: 'pago', 'pendente', 'cadastrado'
+        function abrirModalEditar(id, nome, quantidade, menores, status) {
+            document.getElementById('modalConvidadoTitulo').textContent = "Editar Convidado";
+            document.getElementById('formConvidado').action = `/dashboard/salvar/${id}/`;
+            document.getElementById('modal-nome').value = nome;
+            document.getElementById('modal-quantidade').value = quantidade;
+            document.getElementById('modal-menores').value = menores;
+            document.getElementById('modal-status').value = status;
+            
+            const modal = new bootstrap.Modal(document.getElementById('modalConvidado'));
+            modal.show();
+        }
+
+        function abrirModalExcluir(id) {
+            document.getElementById('formExcluir').action = `/dashboard/excluir/${id}/`;
+            const modal = new bootstrap.Modal(document.getElementById('modalExcluir'));
+            modal.show();
+        }
+
+        function abrirModalConfirmarPagamento(id) {
+            document.getElementById('formConfirmarPagamento').action = `/dashboard/confirmar/${id}/`;
+            const modal = new bootstrap.Modal(document.getElementById('modalConfirmarPagamento'));
+            modal.show();
+        }
+
+        function alterarAba(status) {
+            // Remove a classe active de todas as abas
+            document.querySelectorAll('.nav-link-custom').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Oculta todas as panes
+            document.querySelectorAll('.tab-pane-custom').forEach(pane => {
+                pane.classList.add('d-none');
+            });
+
+            // Ativa o botão selecionado
+            document.getElementById(status + '-tab').classList.add('active');
+            // Mostra o painel selecionado
+            document.getElementById('pane-' + status).classList.remove('d-none');
+            
+            // Salva no localStorage para persistir após recarregar
+            localStorage.setItem('dashboard_active_tab', status);
+        }
+
+        // Restaura a aba ativa ao carregar a página
+        document.addEventListener("DOMContentLoaded", function() {
+            const activeTab = localStorage.getItem('dashboard_active_tab');
+            if (activeTab && document.getElementById(activeTab + '-tab')) {
+                alterarAba(activeTab);
+            }
+        });
+    </script>
+
+    <!-- Modais do CRUD -->
+    <!-- Modal Adicionar / Editar Convidado -->
+    <div class="modal fade" id="modalConvidado" tabindex="-1" aria-labelledby="modalConvidadoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border: 1px solid var(--borda); border-radius: 16px; background-color: var(--card);">
+                <form id="formConvidado" method="POST" action="{% url 'salvar_convidado' %}">
+                    {% csrf_token %}
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title" id="modalConvidadoTitulo" style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem;">Adicionar Convidado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body py-3">
+                        <div class="mb-3">
+                            <label for="modal-nome" class="form-label" style="color: var(--primaria); font-weight: bold; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;">Nome ou Família</label>
+                            <input type="text" class="form-control" id="modal-nome" name="nome" required style="border: 1px solid var(--borda); border-radius: 8px;">
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label for="modal-quantidade" class="form-label" style="color: var(--primaria); font-weight: bold; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;">Total Pessoas</label>
+                                <input type="number" class="form-control" id="modal-quantidade" name="quantidade_pessoas" min="1" required style="border: 1px solid var(--borda); border-radius: 8px;">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label for="modal-menores" class="form-label" style="color: var(--primaria); font-weight: bold; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;">Menores de 16</label>
+                                <input type="number" class="form-control" id="modal-menores" name="menores_de_16" min="0" required style="border: 1px solid var(--borda); border-radius: 8px;">
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-2">
+                            <label for="modal-status" class="form-label" style="color: var(--primaria); font-weight: bold; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase;">Status do Convidado</label>
+                            <select class="form-select" id="modal-status" name="status" style="border: 1px solid var(--borda); border-radius: 8px;">
+                                <option value="cadastrado">Somente Cadastrado (Funil Iniciado)</option>
+                                <option value="pendente">Pendente (Pix Gerado)</option>
+                                <option value="pago">Confirmado (Pago)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-secondary py-2" data-bs-dismiss="modal" style="border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif;">Cancelar</button>
+                        <button type="submit" class="btn-principal mt-0" style="max-width: 150px;">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Modal Confirmação de Pagamento -->
+    <div class="modal fade" id="modalConfirmarPagamento" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border: 1px solid var(--borda); border-radius: 16px; background-color: var(--card);">
+                <form id="formConfirmarPagamento" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="modal-body text-center p-4">
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 0.5rem; margin-top: 1rem;">Confirmar Pagamento?</h4>
+                        <p style="font-size: 0.9rem; color: var(--texto); opacity: 0.8; margin-bottom: 1.5rem;">Deseja confirmar o pagamento deste convidado?</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button type="button" class="btn btn-secondary py-2" data-bs-dismiss="modal" style="border-radius: 8px;">Não</button>
+                            <button type="submit" class="btn btn-success py-2 px-3" style="border-radius: 8px; color: #fff; background-color: #1e7e4e; border-color: #1e7e4e;">Sim, Confirmar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Modal Confirmação de Exclusão -->
+    <div class="modal fade" id="modalExcluir" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content" style="border: 1px solid var(--borda); border-radius: 16px; background-color: var(--card);">
+                <form id="formExcluir" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="modal-body text-center p-4">
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; margin-bottom: 0.5rem; margin-top: 1rem;">Deseja excluir?</h4>
+                        <p style="font-size: 0.9rem; color: var(--texto); opacity: 0.8; margin-bottom: 1.5rem;">Esta ação não pode ser desfeita.</p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button type="button" class="btn btn-secondary py-2" data-bs-dismiss="modal" style="border-radius: 8px;">Não</button>
+                            <button type="submit" class="btn btn-danger py-2 px-3" style="border-radius: 8px; color: #fff; background-color: #dc3545; border-color: #dc3545;">Sim, Excluir</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
