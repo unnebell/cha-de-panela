@@ -25,14 +25,14 @@ body {
     padding: 0;
     background-color: var(--fundo);
     color: var(--texto);
-    font-family: 'Lato', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-weight: 600;
     margin: 0;
 }
@@ -72,7 +72,7 @@ h1, h2, h3 {
 }
 
 .hero-couple {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: clamp(1.1rem, 3vw, 1.4rem);
     color: var(--primaria);
     margin-top: 0.5rem;
@@ -136,7 +136,7 @@ h1, h2, h3 {
 }
 
 .countdown-label {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 1.1rem;
     margin-bottom: 1rem;
     color: var(--texto);
@@ -159,7 +159,7 @@ h1, h2, h3 {
 }
 
 .countdown-number {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: clamp(1.5rem, 4vw, 2rem);
     font-weight: 700;
     color: var(--primaria);
@@ -219,7 +219,7 @@ h1, h2, h3 {
 }
 
 .quantidade-valor {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 2rem;
     font-weight: 700;
     min-width: 2.5rem;
@@ -236,7 +236,7 @@ h1, h2, h3 {
 .total-display,
 .total-geral {
     text-align: center;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--primaria);
@@ -252,7 +252,7 @@ h1, h2, h3 {
     color: #fff;
     border: none;
     border-radius: 8px;
-    font-family: 'Lato', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -282,7 +282,7 @@ h1, h2, h3 {
 }
 
 .resumo-mensagem {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 1.2rem;
     margin-bottom: 1rem;
     color: var(--texto);
@@ -345,7 +345,7 @@ h1, h2, h3 {
     border: 1.5px solid var(--acento);
     border-radius: 8px;
     color: var(--texto);
-    font-family: 'Lato', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.85rem;
     cursor: pointer;
     transition: background var(--transicao), border-color var(--transicao), color var(--transicao);
@@ -430,7 +430,7 @@ h1, h2, h3 {
 }
 
 .pix-valor {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 1.6rem;
     font-weight: 700;
     color: var(--texto);
@@ -455,7 +455,7 @@ h1, h2, h3 {
     border: none;
     border-radius: 6px;
     color: var(--texto);
-    font-family: 'Lato', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
@@ -522,3 +522,55 @@ h1, h2, h3 {
         width: 100%;
     }
 }
+
+/* ===== Elementos Adicionais do Funil Vertical ===== */
+.resumo-card {
+    background-color: #FDF9F6 !important;
+    border: 1.5px dashed var(--primaria) !important;
+    padding: 1rem 1.5rem !important;
+    margin-bottom: 1.25rem !important;
+    box-shadow: none !important;
+    border-radius: 12px;
+}
+
+.resumo-card:hover {
+    box-shadow: none !important;
+}
+
+.funil-etapa input[type="text"] {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.1rem;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    padding: 0.75rem;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: block;
+    background-color: var(--fundo);
+    color: var(--texto);
+    transition: border-color var(--transicao), box-shadow var(--transicao);
+}
+
+.funil-etapa input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primaria);
+    box-shadow: 0 0 0 3px rgba(212, 175, 122, 0.2);
+    background-color: #ffffff;
+}
+
+.alert-erro {
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+

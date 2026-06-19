@@ -127,3 +127,7 @@ if not DEBUG:
     
     # Configuração de proxy do PythonAnywhere
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Configuração de login para administradores
+LOGIN_URL = 'login_admin'
+
